@@ -1,0 +1,7 @@
+# Génère le rapport HTML des fuites ouvertes. Vide = dossier par défaut.
+string output_dir
+---
+bool success
+string report_path
+uint32 leaks_count
+float64 total_annual_cost_eur

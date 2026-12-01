@@ -1,0 +1,24 @@
+# Mission d'inspection de la zone.
+# Coordonnées dans le repère de la carte (map), en mètres ; yaw en radians.
+# Avec la carte créée par SLAM, l'origine est la position de départ du robot.
+# (En simulation, le robot démarre en x=1, y=1 du monde Gazebo.)
+max_attempts: 2
+
+dock: {x: 0.0, y: 0.0, yaw: 0.0}
+
+points:
+  - name: P1_compresseur
+    x: 2.0
+    y: 1.0
+    yaw: 0.0
+  - name: P2_nourrice_A
+    x: 7.0
+    y: 4.0
+    yaw: 1.57
+    # Balayage spécifique (facultatif) ; sinon balayage par défaut du nœud d'inspection
+    pan_angles_rad: [-1.5, -0.75, 0.0, 0.75, 1.5]
+    tilt_angles_rad: [0.0, 0.6, 1.0]
+  - name: P3_ligne_3
+    x: 14.0
+    y: 5.0
+    yaw: 3.14

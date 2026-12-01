@@ -1,0 +1,9 @@
+detection_node:
+  ros__parameters:
+    map_frame: "map"
+    min_confidence: 0.6
+    min_frequency_khz: 25.0
+    max_frequency_khz: 80.0
+    min_level_db: 0.0
+    merge_radius_m: 0.5       # détections à moins de 50 cm = même fuite
+    default_distance_m: 3.0   # utilisée si la caméra ne donne pas la distance

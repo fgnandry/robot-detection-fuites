@@ -1,0 +1,11 @@
+# Espace de travail colcon
+build/
+install/
+log/
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+# Données produites par le robot
+*.db
+rapports/

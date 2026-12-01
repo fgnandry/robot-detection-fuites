@@ -1,0 +1,163 @@
+<?xml version="1.0"?>
+<!--
+  Robot de détection de fuites d'air comprimé : modèle simplifié pour la simulation.
+  Châssis à deux roues motrices + roulettes, LiDAR 2D, mât fixe et tourelle
+  pan/tilt portant la caméra acoustique.
+  À ADAPTER aux dimensions réelles du châssis choisi.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="leak_robot">
+
+  <!-- ===== Paramètres ===== -->
+  <xacro:property name="base_l" value="0.60"/>
+  <xacro:property name="base_w" value="0.40"/>
+  <xacro:property name="base_h" value="0.20"/>
+  <xacro:property name="wheel_r" value="0.10"/>
+  <xacro:property name="wheel_w" value="0.05"/>
+  <xacro:property name="wheel_sep" value="0.45"/>
+  <xacro:property name="mast_h" value="1.20"/>
+
+  <xacro:macro name="box_inertia" params="m x y z">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(y*y+z*z)/12}" ixy="0" ixz="0"
+               iyy="${m*(x*x+z*z)/12}" iyz="0" izz="${m*(x*x+y*y)/12}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ===== Châssis ===== -->
+  <link name="base_footprint"/>
+  <link name="base_link">
+    <visual><geometry><box size="${base_l} ${base_w} ${base_h}"/></geometry></visual>
+    <collision><geometry><box size="${base_l} ${base_w} ${base_h}"/></geometry></collision>
+    <xacro:box_inertia m="20" x="${base_l}" y="${base_w}" z="${base_h}"/>
+  </link>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/><child link="base_link"/>
+    <origin xyz="0 0 ${wheel_r}"/>
+  </joint>
+
+  <!-- ===== Roues motrices ===== -->
+  <xacro:macro name="wheel" params="side y">
+    <link name="${side}_wheel_link">
+      <visual><geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry></visual>
+      <collision><geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry></collision>
+      <xacro:box_inertia m="1" x="${2*wheel_r}" y="${2*wheel_r}" z="${wheel_w}"/>
+    </link>
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/><child link="${side}_wheel_link"/>
+      <origin xyz="0 ${y} 0" rpy="${-pi/2} 0 0"/>
+      <axis xyz="0 0 1"/>
+    </joint>
+  </xacro:macro>
+  <xacro:wheel side="left" y="${wheel_sep/2}"/>
+  <xacro:wheel side="right" y="${-wheel_sep/2}"/>
+
+  <!-- ===== Roulettes (sans frottement) ===== -->
+  <xacro:macro name="caster" params="name x">
+    <link name="${name}_link">
+      <visual><geometry><sphere radius="${wheel_r/2}"/></geometry></visual>
+      <collision><geometry><sphere radius="${wheel_r/2}"/></geometry></collision>
+      <xacro:box_inertia m="0.5" x="${wheel_r}" y="${wheel_r}" z="${wheel_r}"/>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/><child link="${name}_link"/>
+      <origin xyz="${x} 0 ${-wheel_r/2}"/>
+    </joint>
+    <gazebo reference="${name}_link">
+      <mu1>0.0</mu1><mu2>0.0</mu2>
+    </gazebo>
+  </xacro:macro>
+  <xacro:caster name="front_caster" x="${base_l/2 - 0.08}"/>
+  <xacro:caster name="rear_caster" x="${-base_l/2 + 0.08}"/>
+
+  <!-- ===== LiDAR ===== -->
+  <link name="lidar_link">
+    <visual><geometry><cylinder radius="0.05" length="0.06"/></geometry></visual>
+    <xacro:box_inertia m="0.3" x="0.1" y="0.1" z="0.06"/>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/><child link="lidar_link"/>
+    <origin xyz="${base_l/2 - 0.08} 0 ${base_h/2 + 0.03}"/>
+  </joint>
+
+  <!-- ===== Mât + tourelle pan/tilt + caméra acoustique ===== -->
+  <link name="mast_link">
+    <visual><origin xyz="0 0 ${mast_h/2}"/><geometry><cylinder radius="0.03" length="${mast_h}"/></geometry></visual>
+    <xacro:box_inertia m="2" x="0.06" y="0.06" z="${mast_h}"/>
+  </link>
+  <joint name="mast_joint" type="fixed">
+    <parent link="base_link"/><child link="mast_link"/>
+    <origin xyz="${-base_l/4} 0 ${base_h/2}"/>
+  </joint>
+
+  <link name="pan_link">
+    <visual><geometry><box size="0.08 0.08 0.04"/></geometry></visual>
+    <xacro:box_inertia m="0.3" x="0.08" y="0.08" z="0.04"/>
+  </link>
+  <joint name="pan_joint" type="revolute">
+    <parent link="mast_link"/><child link="pan_link"/>
+    <origin xyz="0 0 ${mast_h}"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="${-pi}" upper="${pi}" effort="10" velocity="1.0"/>
+  </joint>
+
+  <link name="tilt_link">
+    <visual><geometry><box size="0.06 0.12 0.06"/></geometry></visual>
+    <xacro:box_inertia m="0.3" x="0.06" y="0.12" z="0.06"/>
+  </link>
+  <joint name="tilt_joint" type="revolute">
+    <parent link="pan_link"/><child link="tilt_link"/>
+    <origin xyz="0 0 0.05"/>
+    <!-- axe -y : un angle de tilt positif fait regarder vers le haut -->
+    <axis xyz="0 -1 0"/>
+    <limit lower="${-pi/4}" upper="${pi/2}" effort="10" velocity="1.0"/>
+  </joint>
+
+  <!-- Repère optique de la caméra acoustique : x vers l'avant, z vers le haut -->
+  <link name="acoustic_camera_link">
+    <visual><geometry><box size="0.05 0.20 0.15"/></geometry></visual>
+    <xacro:box_inertia m="1.0" x="0.05" y="0.20" z="0.15"/>
+  </link>
+  <joint name="acoustic_camera_joint" type="fixed">
+    <parent link="tilt_link"/><child link="acoustic_camera_link"/>
+    <origin xyz="0.06 0 0"/>
+  </joint>
+
+  <!-- ===== Plugins Gazebo (Harmonic) ===== -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_sep}</wheel_separation>
+      <wheel_radius>${wheel_r}</wheel_radius>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_publish_frequency>30</odom_publish_frequency>
+    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <topic>scan</topic>
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <update_rate>10</update_rate>
+      <always_on>1</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan><horizontal>
+          <samples>360</samples><resolution>1</resolution>
+          <min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle>
+        </horizontal></scan>
+        <range><min>0.15</min><max>20.0</max><resolution>0.01</resolution></range>
+      </lidar>
+    </sensor>
+  </gazebo>
+</robot>

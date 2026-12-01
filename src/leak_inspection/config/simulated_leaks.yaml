@@ -1,0 +1,9 @@
+# Fuites fictives pour la simulation, par point d'inspection.
+# pan / tilt : direction de la fuite depuis la base du robot (rad)
+# distance : m ; flow : débit en l/min
+P1_compresseur:
+  - {pan: 0.2, tilt: 0.5, distance: 2.5, flow: 60.0}
+P2_nourrice_A:
+  - {pan: -0.8, tilt: 0.7, distance: 3.0, flow: 25.0}
+  - {pan: 1.2, tilt: 0.1, distance: 1.5, flow: 120.0, frequency_khz: 38.0}
+P3_ligne_3: []

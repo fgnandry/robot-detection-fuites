@@ -1,0 +1,9 @@
+# Demande d'inspection à un point : balayage de la tourelle sur toutes les
+# combinaisons (pan, tilt) données. Listes vides = balayage par défaut du nœud.
+string inspection_point
+float64[] pan_angles_rad
+float64[] tilt_angles_rad
+---
+bool success
+uint32 detections_count
+string message

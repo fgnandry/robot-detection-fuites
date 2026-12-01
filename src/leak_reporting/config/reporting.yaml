@@ -1,0 +1,10 @@
+reporting_node:
+  ros__parameters:
+    database_path: "~/leak_robot_data/fuites.db"
+    report_dir: "~/leak_robot_data/rapports"
+    # À remplacer par les valeurs réelles du site :
+    hours_per_year: 8000.0               # heures sous pression par an
+    specific_energy_kwh_per_nm3: 0.11    # énergie spécifique des compresseurs
+    electricity_price_eur_per_kwh: 0.15  # prix de l'électricité
+    high_priority_eur: 1000.0
+    medium_priority_eur: 300.0
