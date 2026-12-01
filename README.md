@@ -52,7 +52,8 @@ Logiciel : **ROS 2 Jazzy** (Ubuntu 24.04), **Nav2**, **Gazebo Harmonic**, Python
 ```bash
 # ROS 2 Jazzy déjà installé : https://docs.ros.org/en/jazzy/Installation.html
 sudo apt install ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-slam-toolbox \
-  ros-jazzy-ros-gz ros-jazzy-xacro ros-jazzy-robot-state-publisher ros-jazzy-tf2-geometry-msgs
+  ros-jazzy-ros-gz ros-jazzy-xacro ros-jazzy-robot-state-publisher ros-jazzy-tf2-geometry-msgs \
+  ros-jazzy-teleop-twist-keyboard
 
 git clone https://github.com/fgnandry/robot-detection-fuites.git
 cd robot-detection-fuites
